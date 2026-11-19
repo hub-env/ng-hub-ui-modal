@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [22.15.0] - 2026-11-19
+
+### Added
+
+- **Glass layer.** Under the `ng-hub-ui-ds` glass layer (an ancestor with `data-hub-glass` or `data-theme="glass"`), `.hub-modal__content` carries `hub-glass-surface` and takes the tint, sheen, backdrop blur and light rim; the footer uses `--hub-sys-glass-inner-opacity` so it lets the dialog's tint show through. Every value is read with an opaque fallback, so nothing changes without the layer.
+
 ## [22.14.7] - 2026-10-26
 
 ### Changed

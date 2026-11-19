@@ -85,3 +85,10 @@ This table details the functionalities of the `ng-hub-ui-modal` library and indi
 | :----------- | :-------------------------- | :-------------: |
 | **Stacking** | Multiple modals stacked     |       ✅        |
 |              | Recent modal receives focus |       ✅        |
+
+## Glass
+
+| Category   | Functionality                                              | Example Covered |
+| :--------- | :--------------------------------------------------------- | :-------------: |
+| **Dialog** | `hub-glass-surface` content with tint, sheen, blur and rim |       ❌        |
+|            | Footer on `--hub-sys-glass-inner-opacity`                  |       ❌        |

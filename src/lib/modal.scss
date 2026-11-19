@@ -349,11 +349,21 @@ body.hub-modal-open {
 		pointer-events: auto;
 		outline: 0;
 		color: var(--hub-modal-color, var(--hub-sys-text-body, #212529));
-		background-color: var(--hub-modal-bg, var(--hub-sys-surface-page, #ffffff));
+		// Glass when an ancestor turns the layer on (ng-hub-ui-ds); opaque otherwise.
+		background-color: color-mix(
+			in srgb,
+			var(--hub-modal-bg, var(--hub-sys-surface-page, #ffffff)) var(--hub-sys-glass-opacity, 100%),
+			transparent
+		);
+		background-image: var(--hub-sys-glass-sheen, none);
+		-webkit-backdrop-filter: var(--hub-sys-glass-filter, none);
+		backdrop-filter: var(--hub-sys-glass-filter, none);
 		border: var(--hub-modal-border-width, var(--hub-ref-border-width, 1px)) solid
 			var(--hub-modal-border-color, var(--hub-sys-border-color-default, #dee2e6));
 		border-radius: var(--hub-modal-border-radius, var(--hub-ref-radius-lg, 0.5rem));
-		box-shadow: var(--hub-modal-box-shadow, var(--hub-sys-shadow-lg, 0 1rem 3rem rgba(0, 0, 0, 0.175)));
+		box-shadow:
+			var(--hub-sys-glass-rim, 0 0 #0000),
+			var(--hub-modal-box-shadow, var(--hub-sys-shadow-lg, 0 1rem 3rem rgba(0, 0, 0, 0.175)));
 	}
 
 	/**
@@ -554,7 +564,13 @@ body.hub-modal-open {
 		padding: var(--hub-modal-footer-padding-y, var(--hub-ref-space-3, 1rem))
 			var(--hub-modal-footer-padding-x, var(--hub-ref-space-3, 1rem));
 		color: var(--hub-modal-color, var(--hub-sys-text-body, #212529));
-		background-color: var(--hub-modal-footer-bg, var(--hub-modal-bg, var(--hub-sys-surface-page, #ffffff)));
+		// Inside the dialog's glass the footer lets the dialog's tint show through rather than adding its own.
+		background-color: color-mix(
+			in srgb,
+			var(--hub-modal-footer-bg, var(--hub-modal-bg, var(--hub-sys-surface-page, #ffffff)))
+				var(--hub-sys-glass-inner-opacity, 100%),
+			transparent
+		);
 		border-top: var(--hub-modal-footer-border-width, var(--hub-ref-border-width, 1px)) solid
 			var(--hub-modal-footer-border-color, var(--hub-sys-border-color-default, #dee2e6));
 		border-bottom-right-radius: var(

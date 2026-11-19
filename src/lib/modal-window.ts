@@ -53,7 +53,7 @@ import { HubModalPlacement } from './modal-placement';
 			"
 			role="document"
 		>
-			<div #content class="hub-modal__content">
+			<div #content class="hub-modal__content hub-glass-surface">
 				@if (singleContent) {
 					<div #bodyContainer class="hub-modal__body"></div>
 				} @else {
