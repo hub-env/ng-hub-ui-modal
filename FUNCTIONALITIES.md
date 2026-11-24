@@ -39,6 +39,7 @@ This table details the functionalities of the `ng-hub-ui-modal` library and indi
 | **Behavior**      | `backdrop` (true, false, 'static')                           |       ✅        |
 |                   | `keyboard` (Esc to close)                                    |       ✅        |
 |                   | `closeOnNavigation` (closes when the URL changes)            |       ✅        |
+|                   | `closeOnBack` (browser Back closes the top modal)            |       ✅        |
 |                   | `animation` (fade in/out)                                    |       ❌        |
 |                   | `beforeDismiss` guard                                        |       ❌        |
 |                   | `container` / `injector`                                     |       ❌        |

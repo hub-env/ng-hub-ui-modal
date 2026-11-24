@@ -6,6 +6,28 @@ The major version tracks the Angular major this library targets, so it cannot al
 breaking change ships in a **minor** release and is announced here. This file — not the version
 number — is the warning.
 
+## [22.16.0] - 2026-11-24
+
+### The browser's Back button closes the open dialog
+
+- **Change**: `closeOnBack` ships as `true`. Opening a dialog adds a history entry with the same
+  URL, and Back now dismisses the top dialog with `ModalDismissReasons.ESC` instead of leaving the
+  page under it. The entry goes away again when the dialog closes any other way.
+
+- **Impact — Back no longer leaves the page while a dialog is open.** A reader who pressed Back with
+  a dialog open used to land on the previous page; now the dialog closes and the page stays, and a
+  second press leaves it. An application that already closed its dialogs on Back by hand now gets
+  that twice, and one that reads `history.length` or `history.state` sees one more entry per open
+  dialog. A dialog closed by a navigation leaves its entry behind, so once the reader is back on the
+  page that opened it, the next Back press stays on that page and the one after leaves it.
+
+- **Migration**: nothing to do if the new behaviour is what you want. Otherwise pass
+  `closeOnBack: false` when opening the dialog, or set it for the whole application:
+
+    ```ts
+    inject(HubModalConfig).closeOnBack = false;
+    ```
+
 ## [22.13.0] - 2026-09-20
 
 ### A dialog closes when the application navigates

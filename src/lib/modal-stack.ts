@@ -61,6 +61,10 @@ export class HubModalStack {
 	private _modalRefs: HubModalRef[] = [];
 	private _closeOnNavigation = new WeakSet<HubModalRef>();
 	private _watchingUrl = false;
+	private _backStack: HubModalRef[] = [];
+	private _watchingBack = false;
+	/** Pops caused by our own `history.back()`, which the `popstate` listener must not read as the reader's. */
+	private _ownPops = 0;
 	private _windowCmpts: ComponentRef<HubModalWindow>[] = [];
 	private _activeInstances: EventEmitter<HubModalRef[]> = new EventEmitter();
 
@@ -137,6 +141,10 @@ export class HubModalStack {
 		if (options.closeOnNavigation !== false) {
 			this._closeOnNavigation.add(hubModalRef);
 			this._watchUrlChanges();
+		}
+
+		if (options.closeOnBack !== false) {
+			this._trackBack(hubModalRef);
 		}
 
 		// We have to cleanup DOM after the last modal when BOTH 'hidden' was emitted and 'result' promise was resolved:
@@ -413,6 +421,58 @@ export class HubModalStack {
 				previous = next;
 				this._dismissOnNavigation();
 			})
+		);
+	}
+
+	/**
+	 * Gives a dialog its own history entry, so Back closes it instead of the page under it.
+	 *
+	 * The entry keeps the current URL, which `_watchUrlChanges` ignores, so neither the router nor
+	 * `closeOnNavigation` reacts. A single `popstate` listener serves the whole stack for the same
+	 * reason as `_watchUrlChanges`: one per dialog breaks when listeners come and go mid-dispatch.
+	 */
+	private _trackBack(hubModalRef: HubModalRef) {
+		const win = this._document.defaultView;
+		if (!win) {
+			return;
+		}
+
+		if (!this._watchingBack) {
+			this._watchingBack = true;
+			const onPopState = () => {
+				if (this._ownPops > 0) {
+					this._ownPops--;
+					return;
+				}
+				const top = this._backStack.at(-1);
+				if (!top) {
+					return;
+				}
+				win.history.pushState(win.history.state, '');
+				top.dismiss(ModalDismissReasons.ESC);
+			};
+			win.addEventListener('popstate', onPopState);
+			this._destroyRef.onDestroy(() => win.removeEventListener('popstate', onPopState));
+		}
+
+		this._backStack.push(hubModalRef);
+		win.history.pushState(win.history.state, '');
+
+		const release = (byNavigation: boolean) => {
+			const index = this._backStack.indexOf(hubModalRef);
+			if (index < 0) {
+				return;
+			}
+			this._backStack.splice(index, 1);
+			// A page change leaves the entry behind: going back now would undo it.
+			if (!byNavigation) {
+				this._ownPops++;
+				win.history.back();
+			}
+		};
+		hubModalRef.result.then(
+			() => release(false),
+			(reason) => release(reason === ModalDismissReasons.NAVIGATION)
 		);
 	}
 

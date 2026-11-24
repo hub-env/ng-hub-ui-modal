@@ -130,6 +130,22 @@ export interface HubModalOptions<D = unknown> {
 	closeOnNavigation?: boolean;
 
 	/**
+	 * Makes the browser's Back button close the modal instead of leaving the page under it.
+	 *
+	 * Opening the dialog pushes a history entry with the same URL, so Back lands on that entry and
+	 * the router sees no navigation. Back then dismisses the top dialog with
+	 * `ModalDismissReasons.ESC`, so `beforeDismiss` still gets to ask; the entry is restored at
+	 * once and only removed when the dialog really closes, which keeps a "stay" answer from
+	 * costing the next Back press. A dialog closed by navigation leaves its entry in place, since
+	 * going back would undo the page change.
+	 *
+	 * Turn it off for a dialog that must not touch the browser history.
+	 *
+	 * Default value is `true`.
+	 */
+	closeOnBack?: boolean;
+
+	/**
 	 * A selector specifying the element all new modal windows should be appended to.
 	 * Since v5.3.0 it is also possible to pass the reference to an `HTMLElement`.
 	 *
@@ -308,6 +324,7 @@ export class HubModalConfig implements Required<HubModalOptions> {
 	beforeDismiss!: () => boolean | Promise<boolean>;
 	centered!: boolean;
 	closeOnNavigation = true;
+	closeOnBack = true;
 	placement: HubModalPlacement = HubModalPlacement.Center;
 	offcanvas = false;
 	container!: string | HTMLElement;

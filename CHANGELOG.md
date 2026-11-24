@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [22.16.0] - 2026-11-24
+
+### Added
+
+- **`closeOnBack`, on by default: the browser's Back button closes the top dialog.** Opening a dialog pushes a history entry with the same URL, so Back lands on it and the page underneath stays where it was; the router and `closeOnNavigation` see no change. Back dismisses the dialog with `ModalDismissReasons.ESC`, so `beforeDismiss` still asks, and a "stay" answer keeps a valid entry. A dialog that closes for any reason other than navigation removes its entry again. Set `closeOnBack: false` on the options or on `HubModalConfig` for a dialog that must not touch the history. It ships on, so it changes what Back does in existing applications: see `BREAKING_CHANGES.md`.
+
 ## [22.15.0] - 2026-11-19
 
 ### Added
