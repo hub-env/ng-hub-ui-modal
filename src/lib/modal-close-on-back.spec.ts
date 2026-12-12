@@ -72,4 +72,15 @@ describe('closing on Back', () => {
 
 		expect(pushState).not.toHaveBeenCalled();
 	});
+
+	it('does not go back when the router already moved past the dialog entry', async () => {
+		const ref = open();
+
+		// A canDeactivate "leave" answer: the router pushes the next page, then the dialog closes.
+		window.history.pushState({ navigationId: 2 }, '');
+		ref.close();
+		await outcome(ref.result);
+
+		expect(back).not.toHaveBeenCalled();
+	});
 });

@@ -34,6 +34,9 @@ function withoutFragment(url: string): string {
 	return fragment === -1 ? url : url.slice(0, fragment);
 }
 
+/** History-state key that marks an entry pushed by a dialog, as opposed to one the router pushed. */
+const BACK_ENTRY_KEY = 'hubModalBackEntry';
+
 /**
  * A service that manages the stack of currently active modal windows.
  * It is responsible for creating, attaching, and orchestrating the rendering
@@ -448,15 +451,24 @@ export class HubModalStack {
 				if (!top) {
 					return;
 				}
-				win.history.pushState(win.history.state, '');
+				pushEntry();
 				top.dismiss(ModalDismissReasons.ESC);
 			};
 			win.addEventListener('popstate', onPopState);
 			this._destroyRef.onDestroy(() => win.removeEventListener('popstate', onPopState));
 		}
 
+		/**
+		 * Pushes the dialog's entry with the same state plus a marker, so `release` can tell later
+		 * whether the entry under the reader is still one of ours or the router has moved past it.
+		 */
+		const pushEntry = () => {
+			const state = win.history.state;
+			win.history.pushState({ ...(state && typeof state === 'object' ? state : {}), [BACK_ENTRY_KEY]: true }, '');
+		};
+
 		this._backStack.push(hubModalRef);
-		win.history.pushState(win.history.state, '');
+		pushEntry();
 
 		const release = (byNavigation: boolean) => {
 			const index = this._backStack.indexOf(hubModalRef);
@@ -464,8 +476,10 @@ export class HubModalStack {
 				return;
 			}
 			this._backStack.splice(index, 1);
-			// A page change leaves the entry behind: going back now would undo it.
-			if (!byNavigation) {
+			// A page change leaves the entry behind: going back now would undo it. The same goes for a
+			// dialog closed by a guard (a "leave" confirm) after the router already pushed the next page:
+			// the current entry is no longer ours, so there is nothing to pop.
+			if (!byNavigation && win.history.state?.[BACK_ENTRY_KEY]) {
 				this._ownPops++;
 				win.history.back();
 			}

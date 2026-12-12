@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [22.16.1] - 2026-12-12
+
+### Fixed
+
+- **Closing a dialog after a navigation no longer undoes it.** A confirm dialog opened by a `canDeactivate` guard closed with "Leave" after the router had already moved to the next page, and the `history.back()` that removes the dialog's entry then took the reader back to the previous screen. The entry the dialog pushes now carries a marker, and the pop only happens while the current entry is still that one.
+
 ## [22.16.0] - 2026-11-24
 
 ### Added
