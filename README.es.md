@@ -640,12 +640,12 @@ Estos tokens controlan el sistema de acento. Una variante rebasa solo `--hub-mod
 | Variable                       | Default                                                        | Descripción                                                                                                                                                                                                                                     |
 | ------------------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--hub-modal-accent`           | `var(--hub-sys-color-primary, #0d6efd)`                        | Acento base. Una variante lo rebasa desde `--hub-sys-color-<v>`. Pinta el título de la variante y su barra superior (opcional), y el anillo de foco del botón de cierre.                                                                        |
-| `--hub-modal-accent-emphasis`  | `color-mix(in oklch, accent 80%, var(--hub-sys-color-ink))`    | Acento oscurecido, para un trazo más fuerte o un estado hover. Expuesto para el consumidor: la librería no pinta nada con él.                                                                                                                   |
+| `--hub-modal-accent-emphasis`  | `oklch(from accent clamp(emphasis-min, l, emphasis-max) c h)`  | El acento dentro de la ventana de énfasis del tema, para que se lea como texto sobre la página y sobre el tinte del acento, en temas claros y oscuros. Lo usan los títulos de las variantes.                                                                                                                   |
 | `--hub-modal-accent-subtle`    | `color-mix(in oklch, accent 12%, var(--hub-sys-surface-page))` | Superficie tintada con el acento. Bajo una variante pasa a ser `--hub-modal-bg`, y el pie la sigue.                                                                                                                                             |
 | `--hub-modal-accent-on`        | `oklch(from accent clamp(0, (0.62 - l) * 1000, 1) 0 h)`        | Color de contraste para una superficie rellena con el acento: negro sobre un acento claro, blanco sobre uno oscuro. Expuesto, sin uso interno.                                                                                                  |
 | `--hub-modal-accent-border`    | `color-mix(in oklch, accent 35%, var(--hub-sys-surface-page))` | Color de borde tintado con el acento (exterior + reglas de cabecera/pie).                                                                                                                                                                       |
 | `--hub-modal-accent-bar-width` | `0`                                                            | Grosor de la barra de acento superior. Sale a `0`, así que la barra está apagada hasta que el host la fije. Se asigna en el diálogo: `.hub-modal` para todos, o un `windowClass` para algunos. En `:root` no, porque pierde frente al elemento. |
-| `--hub-modal-title-color`      | `var(--hub-modal-color)`                                       | Color del título; una variante lo reapunta al acento. Se lee en un encabezado con clase `modal-title` o `hub-modal__title` — la biblioteca viste las dos, porque el encabezado lo escribes tú.                                                  |
+| `--hub-modal-title-color`      | `var(--hub-modal-color)`                                       | Color del título; una variante lo reapunta a `--hub-modal-accent-emphasis`. Se lee en un encabezado con clase `modal-title` o `hub-modal__title` — la biblioteca viste las dos, porque el encabezado lo escribes tú.                                                  |
 
 #### Un acento propio, en una sola regla
 
@@ -656,7 +656,7 @@ El conjunto de variantes es abierto. Un acento `brand` que la aplicación host h
 	--hub-modal-accent: var(--hub-sys-color-brand);
 	--hub-modal-bg: var(--hub-modal-accent-subtle);
 	--hub-modal-border-color: var(--hub-modal-accent-border);
-	--hub-modal-title-color: var(--hub-modal-accent);
+	--hub-modal-title-color: var(--hub-modal-accent-emphasis);
 }
 ```
 

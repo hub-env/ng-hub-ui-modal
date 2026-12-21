@@ -812,12 +812,12 @@ These tokens drive the accent system. A variant re-bases `--hub-modal-accent` al
 | Variable                       | Default                                                        | Description                                                                                                                                                                                                             |
 | ------------------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--hub-modal-accent`           | `var(--hub-sys-color-primary, #0d6efd)`                        | Base accent. A variant re-bases it from `--hub-sys-color-<v>`. Paints the variant's title and its (opt-in) top bar, and the close button's focus ring.                                                                  |
-| `--hub-modal-accent-emphasis`  | `color-mix(in oklch, accent 80%, var(--hub-sys-color-ink))`    | Darkened accent, for a stronger stroke or a hover state. Exposed for consumers — the library paints nothing with it.                                                                                                    |
+| `--hub-modal-accent-emphasis`  | `oklch(from accent clamp(emphasis-min, l, emphasis-max) c h)`  | The accent held inside the theme's emphasis window, so it reads as text on the page and on the accent tint, in light and dark themes. Variant titles use it.                                                                                                    |
 | `--hub-modal-accent-subtle`    | `color-mix(in oklch, accent 12%, var(--hub-sys-surface-page))` | Accent-tinted surface. Under a variant it becomes `--hub-modal-bg`, and the footer follows it.                                                                                                                          |
 | `--hub-modal-accent-on`        | `oklch(from accent clamp(0, (0.62 - l) * 1000, 1) 0 h)`        | Contrast colour for an accent-filled surface: black on a light accent, white on a dark one. Exposed for consumers — unused by the library.                                                                              |
 | `--hub-modal-accent-border`    | `color-mix(in oklch, accent 35%, var(--hub-sys-surface-page))` | Accent-tinted border colour (outer + header/footer rules).                                                                                                                                                              |
 | `--hub-modal-accent-bar-width` | `0`                                                            | Thickness of the top accent bar. Ships at `0`, so the bar is off until a host sets it. Assign it on the dialog: `.hub-modal` for every dialog, or a `windowClass` for some. Not on `:root`, which loses to the element. |
-| `--hub-modal-title-color`      | `var(--hub-modal-color)`                                       | Title colour; a variant re-points it to the accent. Read on a heading you class `modal-title` or `hub-modal__title` — the library styles both, because the heading is yours to write.                                   |
+| `--hub-modal-title-color`      | `var(--hub-modal-color)`                                       | Title colour; a variant re-points it to `--hub-modal-accent-emphasis`. Read on a heading you class `modal-title` or `hub-modal__title` — the library styles both, because the heading is yours to write.                                   |
 
 #### A custom accent, in one rule
 
@@ -828,7 +828,7 @@ The set of variants is open. A `brand` accent the host app added to its own desi
 	--hub-modal-accent: var(--hub-sys-color-brand);
 	--hub-modal-bg: var(--hub-modal-accent-subtle);
 	--hub-modal-border-color: var(--hub-modal-accent-border);
-	--hub-modal-title-color: var(--hub-modal-accent);
+	--hub-modal-title-color: var(--hub-modal-accent-emphasis);
 }
 ```
 

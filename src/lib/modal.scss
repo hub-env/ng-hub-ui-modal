@@ -95,7 +95,13 @@ body.hub-modal-open {
 	// turns it on) with no recompilation. `-on` is a grayscale contrast flip driven by
 	// the accent's own lightness, ready for accent-filled surfaces.
 	--hub-modal-accent: var(--hub-sys-color-primary, #0d6efd);
-	--hub-modal-accent-emphasis: color-mix(in oklch, var(--hub-modal-accent) 80%, var(--hub-sys-color-ink, #212529));
+	// Text in the accent sits on the page or on the accent's own tint, so its lightness is held
+	// inside the theme's emphasis window, the same one ds and hubButton use: a ceiling on light
+	// themes, a floor on dark ones. Mixing with the ink kept `dark` at 1.19:1 on a dark page.
+	--hub-modal-accent-emphasis: oklch(
+		from var(--hub-modal-accent)
+			clamp(var(--hub-sys-emphasis-lightness-min, 0), l, var(--hub-sys-emphasis-lightness-max, 0.45)) c h
+	);
 	--hub-modal-accent-subtle: color-mix(in oklch, var(--hub-modal-accent) 12%, var(--hub-sys-surface-page, #ffffff));
 	--hub-modal-accent-on: oklch(from var(--hub-modal-accent) clamp(0, (0.62 - l) * 1000, 1) 0 h);
 	--hub-modal-accent-border: color-mix(in oklch, var(--hub-modal-accent) 35%, var(--hub-sys-surface-page, #ffffff));
@@ -444,7 +450,7 @@ body.hub-modal-open {
 	//     --hub-modal-accent: var(--hub-sys-color-brand);
 	//     --hub-modal-bg: var(--hub-modal-accent-subtle);
 	//     --hub-modal-border-color: var(--hub-modal-accent-border);
-	//     --hub-modal-title-color: var(--hub-modal-accent);
+	//     --hub-modal-title-color: var(--hub-modal-accent-emphasis);
 	//   }
 	//
 	// This was a lie until 22.10.0, and the four lines below are why: the roles used to
@@ -464,7 +470,7 @@ body.hub-modal-open {
 			--hub-modal-border-color: var(--hub-modal-accent-border);
 			--hub-modal-header-border-color: var(--hub-modal-accent-border);
 			--hub-modal-footer-border-color: var(--hub-modal-accent-border);
-			--hub-modal-title-color: var(--hub-modal-accent);
+			--hub-modal-title-color: var(--hub-modal-accent-emphasis);
 
 			// The bar is drawn ON the content, not as its top border. As a border it was a
 			// replacement rather than an addition: taking the width to zero to turn the bar

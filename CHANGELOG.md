@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [22.16.2] - 2026-12-21
+
+### Fixed
+
+- **Variant titles read in dark themes.** A variant painted its title in the raw accent, so `dark` came out at 1.19:1 on a dark page and other accents were weak on their own tint. `--hub-modal-accent-emphasis` now holds the accent inside the theme's emphasis window, the same one ds and `hubButton` use, and variant titles take it. It used to be a mix with the ink that nothing painted with.
+
 ## [22.16.1] - 2026-12-12
 
 ### Fixed
