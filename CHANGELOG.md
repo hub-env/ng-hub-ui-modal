@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [22.16.3] - 2026-12-29
+
+### Fixed
+
+- **Stacked dialogs and `closeOnNavigation` work with hash routing.** The URL was compared in two different forms, so after moving to another page, closing the top dialog also closed the one under it, and later navigations left dialogs open. Applications with path routing see no change. No breaking changes.
+
 ## [22.16.2] - 2026-12-21
 
 ### Fixed

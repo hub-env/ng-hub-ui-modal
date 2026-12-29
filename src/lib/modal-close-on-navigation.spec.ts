@@ -1,4 +1,4 @@
-import { Location } from '@angular/common';
+import { HashLocationStrategy, Location, LocationStrategy } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 
 import { HubModal } from './modal';
@@ -109,5 +109,54 @@ describe('closing on navigation', () => {
 		location.go('/somewhere-else');
 
 		expect(heard).toHaveBeenCalledTimes(1);
+	});
+});
+
+/**
+ * With hash routing `Location` reports a navigation as «#/orders» and a history step as «/orders».
+ * Comparing the two as they came read a plain `history.back()` as a page change, so closing the
+ * top dialog also closed the one under it, the first time after every navigation.
+ */
+describe('closing on navigation, with hash routing', () => {
+	let location: Location;
+
+	beforeEach(() => {
+		TestBed.configureTestingModule({
+			providers: [Location, { provide: LocationStrategy, useClass: HashLocationStrategy }]
+		});
+		location = TestBed.inject(Location);
+	});
+
+	afterEach(() => {
+		document.querySelectorAll('hub-modal-window, hub-modal-backdrop').forEach((el) => el.remove());
+	});
+
+	const open = () => TestBed.inject(HubModal).open('Content', { animation: false });
+	const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+	it('keeps the dialog underneath when the top one closes after a navigation', async () => {
+		location.go('/home');
+		open().close();
+		await settle();
+
+		location.go('/orders');
+		const underneath = vi.fn();
+		open().result.then(underneath, underneath);
+		open().close();
+		await settle();
+
+		expect(underneath).not.toHaveBeenCalled();
+	});
+
+	it('dismisses the dialog on every navigation, not only the first', async () => {
+		for (const url of ['/one', '/two', '/three']) {
+			const reason = open()
+				.result.then(() => 'closed')
+				.catch((dismissal) => dismissal);
+
+			location.go(url);
+
+			await expect(reason).resolves.toBe(ModalDismissReasons.NAVIGATION);
+		}
 	});
 });

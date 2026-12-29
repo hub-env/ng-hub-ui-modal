@@ -412,11 +412,13 @@ export class HubModalStack {
 		}
 
 		this._watchingUrl = true;
-		let previous = withoutFragment(this._location.path(true));
+		let previous = withoutFragment(this._location.path());
 
 		this._destroyRef.onDestroy(
-			this._location.onUrlChange((url) => {
-				const next = withoutFragment(url);
+			this._location.onUrlChange(() => {
+				// Read back rather than taken from the argument: that one arrives in the browser's
+				// own form («#/orders» under hash routing), which never matches `path()`.
+				const next = withoutFragment(this._location!.path());
 				if (next === previous) {
 					return;
 				}
